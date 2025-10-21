@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canlı Destek - Work Online DMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+    font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+    background: #FDFCF8;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    background: #FFFFFF;
+    color: #374151;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(163,201,249,0.2);
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 32px;
+}
+
+@keyframes yufiThink {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+}
+
+.header-text {
+    text-align: left;
+}
+
+.header h2 { 
+    font-size: 20px; 
+    margin-bottom: 4px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.header .subtitle {
+    font-size: 13px;
+    color: #374151;
+    opacity: 0.65;
+    font-weight: 500;
+}
+
+.tagline {
+    font-size: 12px;
+    color: #A3C9F9;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: #FDFCF8;
+    scroll-behavior: smooth;
+}
+
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    animation: slideIn 0.3s ease-out;
+}
+
+.message-avatar {
+    font-size: 36px;
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.message-avatar svg {
+    width: 100%;
+    height: 100%;
+}
+
+.message-avatar.thinking {
+    animation: yufiThink 0.6s ease-in-out infinite;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user { 
+    justify-content: flex-end; 
+}
+
+.message.user .message-avatar {
+    display: none;
+}
+
+.message.bot { 
+    justify-content: flex-start; 
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    line-height: 1.6;
+    word-wrap: break-word;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    font-size: 14px;
+}
+
+.message.user .message-bubble {
+    background: #A3C9F9;
+    color: #374151;
+    border-bottom-right-radius: 4px;
+    font-weight: 500;
+}
+
+.message.bot .message-bubble {
+    background: #FFFFFF;
+    color: #374151;
+    border-bottom-left-radius: 4px;
+    border: 1px solid rgba(163,201,249,0.3);
+}
+
+.message-bubble strong {
+    font-weight: 700;
+    color: #374151;
+}
+
+.message-bubble em {
+    font-style: italic;
+    color: #374151;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #374151;
+    margin-top: 6px;
+    opacity: 0.5;
+    font-weight: 500;
+}
+
+.input-area {
+    background: #FFFFFF;
+    padding: 16px 24px;
+    display: flex;
+    gap: 12px;
+    border-top: 1px solid rgba(163,201,249,0.2);
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.end-chat-btn {
+    padding: 10px 18px;
+    background: #FFB6A0;
+    color: #374151;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+}
+
+.end-chat-btn:hover {
+    background: #FF9E87;
+    transform: translateY(-1px);
+}
+
+#soru {
+    flex: 1;
+    padding: 12px 18px;
+    border: 1.5px solid #C9C9FF;
+    border-radius: 12px;
+    background: #FDFCF8;
+    color: #374151;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+}
+
+#soru:focus { 
+    border-color: #A3C9F9;
+    background: #FFFFFF;
+}
+
+#soru::placeholder { 
+    color: #374151;
+    opacity: 0.5;
+}
+
+button {
+    padding: 12px 24px;
+    background: #A3C9F9;
+    color: #374151;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+
+button:hover { 
+    background: #8AB4E8;
+    transform: translateY(-1px);
+}
+
+button:active { transform: translateY(0); }
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.typing-wrapper {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.typing-wrapper.show {
+    display: flex;
+}
+
+.typing-wrapper .message-avatar {
+    font-size: 28px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    animation: yufiThink 0.6s ease-in-out infinite;
+}
+
+.typing-indicator {
+    padding: 14px 18px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid rgba(163,201,249,0.3);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 3px;
+}
+
+.typing-indicator span {
+    height: 8px;
+    width: 8px;
+    background: #A3C9F9;
+    border-radius: 50%;
+    display: inline-block;
+    animation: typing 1.4s infinite;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: 0s; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-8px); opacity: 1; }
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #FDFCF8; }
+::-webkit-scrollbar-thumb { background: #C9C9FF; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #A3C9F9; }
+
+.welcome-message {
+    text-align: center;
+    padding: 40px 24px;
+    color: #374151;
+}
+
+.welcome-message h3 {
+    color: #374151;
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.quick-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 24px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.quick-question {
+    background: #FFFFFF;
+    border: 1.5px solid #C9C9FF;
+    padding: 10px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #374151;
+    transition: all 0.2s;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick-question:hover {
+    background: #C9C9FF;
+    border-color: #A3C9F9;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(163,201,249,0.2);
+}
+
+.quick-icon {
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .message-bubble { max-width: 85%; }
+    .header h2 { font-size: 18px; }
+    .input-area { padding: 12px 16px; }
+    button { padding: 10px 20px; font-size: 13px; }
+    #soru { font-size: 13px; }
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.survey-modal {
+    background: #FFFFFF;
+    padding: 32px;
+    border-radius: 16px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.survey-modal h3 {
+    color: #374151;
+    font-size: 20px;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.survey-modal p {
+    color: #374151;
+    opacity: 0.7;
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.star-rating-input {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.star-btn {
+    background: none;
+    border: none;
+    font-size: 40px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    padding: 4px;
+}
+
+.star-btn:hover {
+    transform: scale(1.2);
+}
+
+.star-btn.inactive {
+    opacity: 0.3;
+}
+
+.survey-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.survey-actions button {
+    flex: 1;
+}
+</style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">👦</div>
+    <div class="header-text">
+        <h2>YUFI - Your Useful Fixing Intelligence</h2>
+        <div class="subtitle">Servisinizin akıllı yardımcısı</div>
+        <div class="tagline">Smart support for every service – big or small</div>
+    </div>
+</div>
+
+<div class="chat-container" id="chatContainer">
+    <div class="message bot">
+        <div class="message-avatar">👦</div>
+        <div class="message-bubble">
+            Merhaba! 👋 Ben Yufi, servisinizin akıllı asistanı. Work Online Servis DMS hakkında size nasıl yardımcı olabilirim?
+            <div class="message-time">Şimdi</div>
+        </div>
+    </div>
+    
+    <div class="welcome-message">
+        <h3>Popüler Sorular</h3>
+        <div class="quick-questions">
+            <div class="quick-question" onclick="askQuickQuestion('Ayarları nasıl açarım?')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"></path>
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                </svg>
+                Ayarları nasıl açarım?
+            </div>
+            <div class="quick-question" onclick="askQuickQuestion('Müşteri nasıl eklerim?')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <path d="M20 8v6m3-3h-6"></path>
+                </svg>
+                Müşteri nasıl eklerim?
+            </div>
+            <div class="quick-question" onclick="askQuickQuestion('Servis kaydı nasıl oluşturulur?')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Servis kaydı nasıl oluşturulur?
+            </div>
+            <div class="quick-question" onclick="askQuickQuestion('Raporları nerede görebilirim?')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                </svg>
+                Raporları nerede görebilirim?
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="surveyModal">
+    <div class="survey-modal">
+        <h3>Memnuniyet Anketi</h3>
+        <p>Yufi ile yaptığınız sohbeti değerlendirin</p>
+        <div class="star-rating-input" id="starRating">
+            <button class="star-btn inactive" onclick="selectRating(1)">⭐</button>
+            <button class="star-btn inactive" onclick="selectRating(2)">⭐</button>
+            <button class="star-btn inactive" onclick="selectRating(3)">⭐</button>
+            <button class="star-btn inactive" onclick="selectRating(4)">⭐</button>
+            <button class="star-btn inactive" onclick="selectRating(5)">⭐</button>
+        </div>
+        <div class="survey-actions">
+            <button class="btn btn-secondary" onclick="closeSurvey()">İptal</button>
+            <button class="btn btn-success" onclick="submitSurvey()" id="submitSurveyBtn" disabled>Gönder</button>
+        </div>
+    </div>
+</div>
+
+<div class="input-area">
+    <button class="end-chat-btn" onclick="openSurvey()">Sohbeti Bitir</button>
+    <input id="soru" placeholder="Mesajınızı yazın..." autocomplete="off" />
+    <button id="gonderBtn">Gönder</button>
+</div>
+
+<script>
+const API_URL = 'http://127.0.0.1:8000';
+
+let sessionId = localStorage.getItem('sessionId') ||
+    'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+localStorage.setItem('sessionId', sessionId);
+
+let selectedRating = 0;
+
+function openSurvey() {
+    document.getElementById('surveyModal').classList.add('show');
+    selectedRating = 0;
+    document.querySelectorAll('.star-btn').forEach(btn => btn.classList.add('inactive'));
+    document.getElementById('submitSurveyBtn').disabled = true;
+}
+
+function closeSurvey() {
+    document.getElementById('surveyModal').classList.remove('show');
+}
+
+function selectRating(rating) {
+    selectedRating = rating;
+    const stars = document.querySelectorAll('.star-btn');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.classList.remove('inactive');
+        } else {
+            star.classList.add('inactive');
+        }
+    });
+    document.getElementById('submitSurveyBtn').disabled = false;
+}
+
+async function submitSurvey() {
+    if (selectedRating === 0) return;
+    
+    try {
+        const res = await fetch(`${API_URL}/api/end-chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session_id: sessionId,
+                rating: selectedRating
+            })
+        });
+        
+        const data = await res.json();
+        
+        if (data.success) {
+            closeSurvey();
+            
+            // Yeni session ID oluştur
+            sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('sessionId', sessionId);
+            
+            // Teşekkür mesajı
+            addMessage('Geri bildiriminiz için teşekkür ederiz! 🎉', false);
+        }
+    } catch (err) {
+        console.error('Anket gönderme hatası:', err);
+        alert('Anket gönderilemedi. Lütfen tekrar deneyin.');
+    }
+}
+
+function formatMessage(text) {
+    // ** bold ** -> <strong>bold</strong>
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    
+    // * italic * -> <em>italic</em>
+    text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    
+    // Satır sonları
+    text = text.replace(/\n/g, '<br>');
+    
+    return text;
+}
+
+function addMessage(text, isUser) {
+    const welcome = document.querySelector('.welcome-message');
+    if (welcome) welcome.remove();
+    const container = document.getElementById('chatContainer');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message ' + (isUser ? 'user' : 'bot');
+    const now = new Date();
+    const time = now.getHours().toString().padStart(2, '0') + ':' + 
+                 now.getMinutes().toString().padStart(2, '0');
+    
+    // Format text if it's a bot message
+    const formattedText = isUser ? text : formatMessage(text);
+    
+    if (isUser) {
+        messageDiv.innerHTML = `
+            <div class="message-bubble">
+                ${formattedText}
+                <div class="message-time">${time}</div>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="message-avatar">👦</div>
+            <div class="message-bubble">
+                ${formattedText}
+                <div class="message-time">${time}</div>
+            </div>
+        `;
+    }
+    
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function showTyping(show) {
+    const container = document.getElementById('chatContainer');
+    let typingWrapper = document.getElementById('typingWrapper');
+    
+    if (show) {
+        if (!typingWrapper) {
+            typingWrapper = document.createElement('div');
+            typingWrapper.className = 'typing-wrapper show';
+            typingWrapper.id = 'typingWrapper';
+            typingWrapper.innerHTML = `
+                <div class="message-avatar">👦</div>
+                <div class="typing-indicator">
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+        }
+        typingWrapper.classList.add('show');
+        container.appendChild(typingWrapper);
+    } else {
+        if (typingWrapper) {
+            typingWrapper.remove();
+        }
+    }
+    container.scrollTop = container.scrollHeight;
+}
+
+async function gonder() {
+    const input = document.getElementById('soru');
+    const btn = document.getElementById('gonderBtn');
+    const soru = input.value.trim();
+    if (!soru) return;
+    addMessage(soru, true);
+    input.value = '';
+    input.disabled = true;
+    btn.disabled = true;
+    btn.textContent = 'Düşünüyor...';
+    showTyping(true);
+
+    try {
+        const res = await fetch(`${API_URL}/sor`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ soru: soru, session_id: sessionId })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        const data = await res.json();
+        showTyping(false);
+        if (data.cevap) addMessage(data.cevap, false);
+        else addMessage('Hata: ' + (data.error || 'Yanıt alınamadı'), false);
+    } catch (err) {
+        showTyping(false);
+        addMessage('Bağlantı hatası: ' + err.message + '<br><br>Lütfen backend\'in çalıştığından emin olun (python apiv2.py)', false);
+    } finally {
+        input.disabled = false;
+        btn.disabled = false;
+        btn.textContent = 'Gönder';
+        input.focus();
+    }
+}
+
+function askQuickQuestion(q) {
+    document.getElementById('soru').value = q;
+    gonder();
+}
+
+document.getElementById('gonderBtn').addEventListener('click', gonder);
+document.getElementById('soru').addEventListener('keypress', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        gonder();
+    }
+});
+
+window.addEventListener('load', () => {
+    fetch(`${API_URL}/`)
+        .then(res => res.json())
+        .then(d => console.log('✅ Backend bağlantısı başarılı:', d))
+        .catch(err => console.error('❌ Backend bağlantısı hatalı:', err));
+});
+</script>
+</body>
+</html>

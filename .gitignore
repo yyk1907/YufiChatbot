@@ -1,0 +1,13 @@
+# Geçici/veritabanı dosyaları
+chroma_db/
+uploads/
+__pycache__/
+*.log
+
+# Ortam değişkenleri
+.env
+
+# IDE ve sistem dosyaları
+.vscode/
+.DS_Store
+Thumbs.db

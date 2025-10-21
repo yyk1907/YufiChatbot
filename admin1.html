@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doküman Yönetim Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#FDFCF8;color:#374151;padding:0;line-height:1.6;font-size:15px}
+.container{max-width:1400px;margin:0 auto;padding:24px}
+.header{background:#FFFFFF;padding:32px 40px;border-bottom:1px solid rgba(163,201,249,0.2);margin-bottom:32px}
+.header h1{font-size:24px;margin-bottom:6px;color:#374151;font-weight:700;letter-spacing:-0.03em}
+.header p{color:#374151;font-size:14px;opacity:0.65;font-weight:500}
+.tabs{display:flex;gap:12px;margin-bottom:24px;background:#FFFFFF;padding:8px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.tab{flex:1;padding:12px 20px;background:transparent;border:none;color:#374151;border-radius:8px;cursor:pointer;font-size:14px;transition:all .2s;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab:hover{background:#C9C9FF;color:#374151}
+.tab.active{background:#A3C9F9;color:#374151;font-weight:600}
+.tab-icon{display:inline-block;width:16px;height:16px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:#FFFFFF;padding:32px;border-radius:12px;margin-bottom:24px;border:1px solid rgba(163,201,249,0.2);box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.card h2{margin-bottom:24px;color:#374151;font-size:20px;font-weight:600;letter-spacing:-0.01em}
+.form-group{margin-bottom:24px}
+.form-group label{display:block;margin-bottom:10px;color:#374151;font-weight:600;font-size:14px}
+.file-upload-area{border:2px dashed #A3C9F9;border-radius:10px;padding:48px 32px;text-align:center;background:#FDFCF8;cursor:pointer;transition:all .3s}
+.file-upload-area:hover{border-color:#B7E4C7;background:#FFFFFF}
+.file-upload-area.dragging{border-color:#B7E4C7;background:#F0F9F4}
+.file-upload-icon{width:64px;height:64px;margin:0 auto 20px;opacity:0.5}
+.file-upload-text{font-size:15px;color:#374151;font-weight:500;margin-bottom:8px}
+.file-upload-hint{font-size:13px;color:#374151;opacity:0.6}
+.file-name{margin-top:16px;color:#B7E4C7;font-size:14px;font-weight:600}
+.btn{padding:12px 24px;background:#A3C9F9;color:#374151;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;font-family:'Inter',sans-serif}
+.btn:hover{background:#8AB4E8;transform:translateY(-1px);box-shadow:0 4px 12px rgba(163,201,249,0.3)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-danger{background:#FFB6A0;color:#374151}
+.btn-danger:hover{background:#FF9E87}
+.btn-success{background:#B7E4C7;color:#374151}
+.btn-success:hover{background:#A0D4B4}
+.btn-secondary{background:#C9C9FF;color:#374151}
+.btn-secondary:hover{background:#B5B5F5}
+.btn-small{padding:10px 18px;font-size:13px}
+.notification{position:fixed;top:24px;right:24px;padding:16px 24px;background:#B7E4C7;color:#374151;border-radius:10px;display:none;z-index:1000;box-shadow:0 4px 16px rgba(183,228,199,0.3);animation:slideInRight .3s ease-out;font-weight:500;font-size:14px}
+.notification.error{background:#FFB6A0}
+@keyframes slideInRight{from{transform:translateX(120%)}to{transform:translateX(0)}}
+.doc-card{background:#FFFFFF;padding:24px;border-radius:12px;margin-bottom:16px;border:2px solid #D9D9D9;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:all .2s}
+.doc-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.12);transform:translateY(-2px);border-color:#A3C9F9}
+.doc-card h3{color:#284B63;margin-bottom:12px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.doc-meta{color:#374151;font-size:13px;margin:12px 0;opacity:0.7;display:flex;align-items:center;gap:16px}
+.empty-state{text-align:center;padding:80px 32px;color:#374151}
+.empty-state h3{color:#374151;margin-bottom:12px;font-size:18px;font-weight:600}
+.empty-state p{opacity:0.7;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600}
+.badge-info{background:#A3C9F9;color:#374151}
+.badge svg{width:14px;height:14px}
+.loading{text-align:center;padding:60px;color:#374151;font-size:14px}
+.gemini-chat{background:#FDFCF8;border-radius:12px;padding:24px;min-height:400px;border:1px solid rgba(163,201,249,0.2)}
+.chat-message{margin-bottom:20px;padding:20px 24px;border-radius:10px;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.chat-message.user{background:#FFFFFF;border-left:3px solid #A3C9F9}
+.chat-message.assistant{background:#C9C9FF;background:linear-gradient(135deg,rgba(201,201,255,0.3) 0%,rgba(183,228,199,0.2) 100%);border-left:3px solid #B7E4C7}
+.chat-message strong{color:#374151;display:block;margin-bottom:10px;font-size:15px;font-weight:600}
+.chat-message p{margin:8px 0;color:#374151;font-size:14px}
+.update-card{background:#FFFFFF;border:2px solid #A3C9F9;padding:24px;border-radius:12px;margin-bottom:20px;animation:slideIn .3s ease-out;box-shadow:0 2px 8px rgba(163,201,249,0.1);transition:all .3s}
+.update-card:hover{box-shadow:0 4px 16px rgba(163,201,249,0.2)}
+@keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.update-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;gap:16px}
+.update-header h3{color:#374151;margin-bottom:8px;font-size:16px;font-weight:600;flex:1}
+.update-id{background:#A3C9F9;color:#374151;padding:6px 14px;border-radius:6px;font-weight:700;font-size:12px;white-space:nowrap}
+.update-content{margin:20px 0}
+.update-section{background:#FDFCF8;padding:16px;border-radius:8px;margin:12px 0;border-left:3px solid #A3C9F9}
+.update-section strong{color:#374151;display:block;margin-bottom:8px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em}
+.update-section p{color:#374151;margin-top:4px;line-height:1.6;font-size:14px}
+.version-box{background:#FFFFFF;padding:16px;border-radius:8px;margin:10px 0;border:1.5px solid #C9C9FF}
+.version-label{color:#374151;font-size:11px;text-transform:uppercase;font-weight:700;margin-bottom:8px;letter-spacing:0.05em;opacity:0.8}
+.version-text{color:#374151;line-height:1.6;font-size:14px}
+.old-version{border-left:3px solid #FFB6A0;background:#FFF9F7}
+.new-version{border-left:3px solid #B7E4C7;background:#F7FDF9}
+.update-actions{display:flex;gap:12px;margin-top:20px}
+.update-actions button{flex:1}
+.analysis-status{text-align:center;padding:48px 32px;background:#FFFFFF;border-radius:12px;margin:20px 0;border:2px solid #C9C9FF}
+.analysis-status h3{color:#374151;margin-bottom:12px;font-size:18px;font-weight:600}
+.analysis-status p{color:#374151;margin:8px 0;font-size:14px;opacity:0.8}
+.analysis-status.analyzing{border:2px solid #A3C9F9;background:linear-gradient(135deg,rgba(201,201,255,0.2) 0%,rgba(183,228,199,0.1) 100%)}
+.analysis-status.complete{border:2px solid #B7E4C7;background:linear-gradient(135deg,rgba(183,228,199,0.2) 0%,rgba(163,201,249,0.1) 100%)}
+.spinner{border:3px solid #C9C9FF;border-top:3px solid #A3C9F9;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 16px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-box{background:#FDFCF8;padding:20px;border-radius:10px;border:2px solid #D9D9D9;text-align:center}
+.stat-box h3{font-size:32px;color:#284B63;font-weight:700;margin-bottom:8px}
+.stat-box p{font-size:14px;color:#374151;opacity:0.7}
+.star-rating{display:flex;justify-content:center;gap:8px;margin:16px 0}
+.star{font-size:32px;color:#FFD93D}
+.topic-list{display:flex;flex-direction:column;gap:12px}
+.topic-item{background:#FDFCF8;padding:16px;border-radius:8px;border-left:3px solid #A3C9F9;display:flex;justify-content:space-between;align-items:center}
+.topic-name{font-weight:600;color:#374151}
+.topic-count{background:#284B63;color:#FFFFFF;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:600}
+.question-list{display:flex;flex-direction:column;gap:12px;max-height:400px;overflow-y:auto}
+.question-item{background:#FFF9F7;padding:16px;border-radius:8px;border-left:3px solid:#FFB6A0}
+.question-text{color:#374151;font-weight:500;margin-bottom:8px}
+.question-date{font-size:12px;color:#374151;opacity:0.6}
+.icon{display:inline-block;width:20px;text-align:center}
+svg{stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="notification" id="notification"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>Doküman Yönetim Sistemi</h1>
+    <p>Akıllı güncelleme takibi ve versiyon kontrol platformu</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('upload', this)">
+      <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 4v13m0-13l-4 4m4-4l4 4"></path>
+        <path d="M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
+      </svg>
+      Doküman Yükle
+    </button>
+    <button class="tab" onclick="showTab('gemini', this)">
+      <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        <path d="M13 3v6h6"></path>
+      </svg>
+      Doküman Analizi
+    </button>
+    <button class="tab" onclick="showTab('documents', this)">
+      <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+      </svg>
+      Tüm Dokümanlar
+    </button>
+    <button class="tab" onclick="showTab('statistics', this)">
+      <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M3 3v18h18"></path>
+        <path d="M18 17V9m-5 8V5m-5 12v-4"></path>
+      </svg>
+      İstatistikler
+    </button>
+  </div>
+
+  <div id="upload" class="tab-content active">
+    <div class="card">
+      <h2>Yeni Doküman Yükle</h2>
+      <div class="form-group">
+        <label>Dosya Seçin</label>
+        <div id="fileUploadArea" class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+          <svg class="file-upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#A3C9F9" stroke-width="2">
+            <path d="M12 4v13m0-13l-4 4m4-4l4 4"></path>
+            <path d="M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2"></path>
+          </svg>
+          <div class="file-upload-text">Dosyayı sürükleyin veya tıklayarak seçin</div>
+          <div class="file-upload-hint">Desteklenen formatlar: TXT, PDF, DOCX</div>
+          <div id="fileName" class="file-name"></div>
+        </div>
+        <input id="fileInput" type="file" accept=".txt,.pdf,.docx,.doc" style="display:none" onchange="handleFileSelect(event)" />
+      </div>
+      <button id="uploadBtn" class="btn" onclick="uploadFile()" disabled>Yükle ve Analiz Başlat</button>
+    </div>
+  </div>
+
+  <div id="gemini" class="tab-content">
+    <div class="card">
+      <h2>Doküman Analizi</h2>
+      <div id="geminiChat" class="gemini-chat">
+        <div class="empty-state">
+          <h3>Henüz analiz yapılmadı</h3>
+          <p>Yeni bir doküman yükleyin, sistem otomatik olarak değişiklikleri tespit edecek</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="documents" class="tab-content">
+    <div class="card">
+      <h2>Aktif Dokümanlar</h2>
+      <div id="docList" class="loading">Veriler yükleniyor...</div>
+    </div>
+  </div>
+
+  <div id="statistics" class="tab-content">
+    <div class="card">
+      <h2>Genel İstatistikler</h2>
+      <div id="statsOverview" class="loading">Veriler yükleniyor...</div>
+    </div>
+
+    <div class="card">
+      <h2>Memnuniyet Anketi Sonuçları</h2>
+      <div id="statsSatisfaction" class="loading">Veriler yükleniyor...</div>
+    </div>
+
+    <div class="card">
+      <h2>Sık Sorulan Konular</h2>
+      <div id="statsTopics" class="loading">Veriler yükleniyor...</div>
+    </div>
+
+    <div class="card">
+      <h2>Cevap Verilemeyen Sorular</h2>
+      <div id="statsUnanswered" class="loading">Veriler yükleniyor...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'http://127.0.0.1:8000';
+let selectedFile = null;
+let currentAnalysis = null;
+
+function showNotification(msg, isError=false){
+  const n=document.getElementById('notification');
+  n.textContent=msg;
+  n.className = 'notification' + (isError ? ' error' : '');
+  n.style.display='block';
+  setTimeout(()=>n.style.display='none',4000);
+}
+
+function showTab(tabName, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById(tabName).classList.add('active');
+  if(tabName==='documents') loadDocuments();
+  if(tabName==='statistics') loadStatistics();
+}
+
+const fileUploadArea=document.getElementById('fileUploadArea');
+fileUploadArea.addEventListener('dragover',e=>{e.preventDefault();fileUploadArea.classList.add('dragging')});
+fileUploadArea.addEventListener('dragleave',()=>fileUploadArea.classList.remove('dragging'));
+fileUploadArea.addEventListener('drop',e=>{
+  e.preventDefault();fileUploadArea.classList.remove('dragging');
+  const files=e.dataTransfer.files;
+  if(files.length>0){
+    selectedFile=files[0];
+    document.getElementById('fileName').textContent=`✓ ${selectedFile.name}`;
+    document.getElementById('uploadBtn').disabled=false;
+  }
+});
+
+function handleFileSelect(e){
+  selectedFile=e.target.files[0];
+  if(selectedFile){
+    document.getElementById('fileName').textContent=`✓ ${selectedFile.name}`;
+    document.getElementById('uploadBtn').disabled=false;
+  }
+}
+
+async function uploadFile(){
+  if(!selectedFile){showNotification('Lütfen bir dosya seçin',true);return;}
+  
+  const btn=document.getElementById('uploadBtn');
+  btn.disabled=true;
+  btn.textContent='Analiz ediliyor...';
+  
+  document.querySelector('.tabs button:nth-child(2)').click();
+  
+  const chat = document.getElementById('geminiChat');
+  chat.innerHTML = `
+    <div class="analysis-status analyzing">
+      <div class="spinner"></div>
+      <h3>Doküman Analiz Ediliyor</h3>
+      <p>Sistem, yüklenen dokümanı mevcut kayıtlarla karşılaştırıyor</p>
+      <p style="font-size:13px;opacity:0.6;margin-top:12px">${selectedFile.name}</p>
+    </div>
+  `;
+  
+  try{
+    const fd=new FormData();
+    fd.append('file',selectedFile);
+    const res=await fetch(`${API_URL}/api/upload`,{method:'POST',body:fd});
+    const data=await res.json();
+    
+    if(data.success){
+      currentAnalysis = data;
+      
+      if(data.auto_approved){
+        chat.innerHTML = `
+          <div class="analysis-status complete">
+            <h3>Doküman Başarıyla Eklendi</h3>
+            <p>Herhangi bir güncelleme tespit edilmedi. Doküman sisteme kaydedildi.</p>
+            <p style="font-size:13px;opacity:0.6;margin-top:12px">${data.doc_name}</p>
+          </div>
+        `;
+        showNotification('Doküman başarıyla eklendi');
+      } else {
+        displayGeminiAnalysis(data);
+        showNotification(`${data.total_updates} güncelleme tespit edildi`);
+      }
+      
+      selectedFile=null;
+      document.getElementById('fileName').textContent='';
+      document.getElementById('fileInput').value='';
+    }else{
+      chat.innerHTML = `
+        <div class="empty-state">
+          <p style="color:#FFB6A0;">Hata: ${data.error||'Bilinmeyen hata oluştu'}</p>
+        </div>
+      `;
+      showNotification(data.error||'Hata oluştu',true);
+    }
+  }catch(e){
+    chat.innerHTML = `
+      <div class="empty-state">
+        <p style="color:#FFB6A0;">Bağlantı hatası: ${e.message}</p>
+      </div>
+    `;
+    showNotification('Bağlantı hatası: '+e.message,true);
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Yükle ve Analiz Başlat';
+  }
+}
+
+function displayGeminiAnalysis(data){
+  const chat = document.getElementById('geminiChat');
+  
+  let html = `
+    <div class="chat-message assistant">
+      <strong>Analiz Tamamlandı</strong>
+      <p>${data.doc_name} dosyası analiz edildi ve mevcut dokümanlarla karşılaştırıldı.</p>
+      <p style="margin-top:12px">Toplam <strong>${data.total_updates} güncelleme</strong> tespit edildi. Lütfen her güncelleme için onay verin:</p>
+    </div>
+  `;
+  
+  data.updates.forEach((update, index) => {
+    html += `
+      <div class="update-card" id="update-${update.id}">
+        <div class="update-header">
+          <div style="flex:1">
+            <h3>${update.title}</h3>
+          </div>
+          <div class="update-id">Güncelleme ${update.id}</div>
+        </div>
+        
+        <div class="update-content">
+          <div class="update-section">
+            <strong>Bölüm</strong>
+            <p>${update.section}</p>
+          </div>
+          
+          <div class="update-section">
+            <strong>Açıklama</strong>
+            <p>${update.explanation}</p>
+          </div>
+          
+          <div style="margin-top:16px">
+            <div class="version-box old-version">
+              <div class="version-label">Mevcut Versiyon</div>
+              <div class="version-text">${update.old_version}</div>
+            </div>
+            
+            <div class="version-box new-version">
+              <div class="version-label">Yeni Versiyon</div>
+              <div class="version-text">${update.new_version}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="update-actions">
+          <button class="btn btn-secondary btn-small" onclick="applyUpdate(${update.id}, false)">
+            Mevcut Versiyonu Koru
+          </button>
+          <button class="btn btn-success btn-small" onclick="applyUpdate(${update.id}, true)">
+            Yeni Versiyonu Onayla
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  html += `
+    <div class="chat-message assistant">
+      <strong>Bilgilendirme</strong>
+      <p>Her güncelleme için ayrı ayrı karar verebilirsiniz. Uygulamak istediğiniz değişiklikler için "Yeni Versiyonu Onayla", korumak istedikleriniz için "Mevcut Versiyonu Koru" seçeneğini kullanın.</p>
+    </div>
+  `;
+  
+  chat.innerHTML = html;
+}
+
+async function applyUpdate(updateId, useNew){
+  if(!currentAnalysis) return;
+  
+  const updateCard = document.getElementById(`update-${updateId}`);
+  if(!updateCard) return;
+  
+  const buttons = updateCard.querySelectorAll('button');
+  buttons.forEach(btn => btn.disabled = true);
+  
+  try{
+    const res = await fetch(`${API_URL}/api/apply-update`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        update_id: updateId,
+        doc_id: currentAnalysis.doc_id,
+        use_new: useNew
+      })
+    });
+    
+    const data = await res.json();
+    
+    if(data.success){
+      updateCard.style.border = useNew ? '2px solid #B7E4C7' : '2px solid #C9C9FF';
+      updateCard.style.opacity = '0.6';
+      
+      const actionsDiv = updateCard.querySelector('.update-actions');
+      actionsDiv.innerHTML = `
+        <div style="text-align:center;padding:12px;background:#FDFCF8;border-radius:8px;border:1px solid ${useNew ? '#B7E4C7' : '#C9C9FF'}">
+          <strong style="color:#374151;font-size:13px">
+            ${useNew ? '✓ Yeni versiyon uygulandı' : '— Mevcut versiyon korundu'}
+          </strong>
+        </div>
+      `;
+      
+      showNotification(data.message);
+      
+      setTimeout(() => {
+        const remainingUpdates = document.querySelectorAll('.update-card button:not([disabled])');
+        if(remainingUpdates.length === 0){
+          const chat = document.getElementById('geminiChat');
+          chat.innerHTML += `
+            <div class="chat-message assistant" style="margin-top:24px">
+              <strong>Tüm Güncellemeler İşlendi</strong>
+              <p>Bütün değişiklikler için kararlarınız alındı. Dokümanlar başarıyla güncellendi.</p>
+              <button class="btn btn-success" style="margin-top:16px" onclick="location.reload()">
+                Yeni Analiz Başlat
+              </button>
+            </div>
+          `;
+          loadDocuments();
+        }
+      }, 500);
+      
+    }else{
+      showNotification(data.error||'İşlem başarısız',true);
+      buttons.forEach(btn => btn.disabled = false);
+    }
+  }catch(e){
+    showNotification('Bağlantı hatası: '+e.message,true);
+    buttons.forEach(btn => btn.disabled = false);
+  }
+}
+
+async function loadDocuments(){
+  const list=document.getElementById('docList');
+  list.innerHTML='<div class="loading">Veriler yükleniyor...</div>';
+  
+  try{
+    const res=await fetch(`${API_URL}/api/documents`);
+    const data=await res.json();
+    const docs=data.documents||[];
+
+    if(docs.length===0){
+      list.innerHTML=`<div class="empty-state"><h3>Henüz doküman yüklenmemiş</h3><p>İlk dokümanınızı yükleyerek başlayın</p></div>`;
+      return;
+    }
+
+    let html='';
+    docs.forEach(doc=>{
+      const date = doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}) : '—';
+      html+=`
+      <div class="doc-card">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            <path d="M13 3v6h6"></path>
+          </svg>
+          ${doc.doc_name}
+        </h3>
+        <div class="doc-meta">
+          <span class="badge badge-info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            ${doc.chunks.length} Parça
+          </span>
+          <span>${date}</span>
+        </div>
+        <button class="btn btn-danger btn-small" style="margin-top:16px" onclick="deleteDoc('${doc.doc_id}')">Dokümanı Sil</button>
+      </div>`;
+    });
+    
+    list.innerHTML=html;
+  }catch(e){
+    console.error('Hata:', e);
+    list.innerHTML=`<div class="empty-state"><p style="color:#FFB6A0;">Hata: ${e.message}</p></div>`;
+  }
+}
+
+async function deleteDoc(docId){
+  if(!confirm('Bu dokümanı silmek istediğinizden emin misiniz?')) return;
+  
+  try{
+    const res=await fetch(`${API_URL}/api/delete`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({doc_id:docId})
+    });
+    const data=await res.json();
+    
+    if(data.success){
+      showNotification('Doküman silindi');
+      loadDocuments();
+    }else{
+      showNotification(data.error||'Silme işlemi başarısız',true);
+    }
+  }catch(e){
+    showNotification('Bağlantı hatası: '+e.message,true);
+  }
+}
+
+async function loadStatistics(){
+  const overview = document.getElementById('statsOverview');
+  const satisfaction = document.getElementById('statsSatisfaction');
+  const topics = document.getElementById('statsTopics');
+  const unanswered = document.getElementById('statsUnanswered');
+  
+  overview.innerHTML = '<div class="loading">Veriler yükleniyor...</div>';
+  satisfaction.innerHTML = '<div class="loading">Veriler yükleniyor...</div>';
+  topics.innerHTML = '<div class="loading">Veriler yükleniyor...</div>';
+  unanswered.innerHTML = '<div class="loading">Veriler yükleniyor...</div>';
+  
+  try{
+    const res = await fetch(`${API_URL}/api/statistics`);
+    const stats = await res.json();
+    
+    console.log('İstatistikler:', stats);
+    
+    // Genel İstatistikler
+    const avgRating = stats.satisfaction_ratings && stats.satisfaction_ratings.length > 0 
+      ? (stats.satisfaction_ratings.reduce((sum, r) => sum + r.rating, 0) / stats.satisfaction_ratings.length).toFixed(1)
+      : 0;
+    
+    overview.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-box">
+          <h3>${stats.total_chats || 0}</h3>
+          <p>Toplam Sohbet</p>
+        </div>
+        <div class="stat-box">
+          <h3>${stats.total_questions || 0}</h3>
+          <p>Toplam Soru</p>
+        </div>
+        <div class="stat-box">
+          <h3>${stats.satisfaction_ratings ? stats.satisfaction_ratings.length : 0}</h3>
+          <p>Değerlendirme Sayısı</p>
+        </div>
+        <div class="stat-box">
+          <h3>${avgRating}</h3>
+          <p>Ortalama Memnuniyet</p>
+        </div>
+      </div>
+    `;
+    
+    // Memnuniyet Dağılımı
+    if(stats.satisfaction_ratings && stats.satisfaction_ratings.length > 0){
+      const ratingCounts = [0,0,0,0,0];
+      stats.satisfaction_ratings.forEach(r => {
+        if(r.rating >= 1 && r.rating <= 5){
+          ratingCounts[r.rating - 1]++;
+        }
+      });
+      
+      let satHtml = '<div style="display:flex;flex-direction:column;gap:12px">';
+      for(let i = 4; i >= 0; i--){
+        const stars = i + 1;
+        const count = ratingCounts[i];
+        const percentage = ((count / stats.satisfaction_ratings.length) * 100).toFixed(0);
+        satHtml += `
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:80px;display:flex;gap:2px">
+              ${'⭐'.repeat(stars)}
+            </div>
+            <div style="flex:1;height:24px;background:#D9D9D9;border-radius:12px;overflow:hidden">
+              <div style="width:${percentage}%;height:100%;background:#FFD93D;transition:width 0.5s"></div>
+            </div>
+            <div style="width:60px;text-align:right;font-weight:600;color:#374151">${count} (%${percentage})</div>
+          </div>
+        `;
+      }
+      satHtml += '</div>';
+      satisfaction.innerHTML = satHtml;
+    } else {
+      satisfaction.innerHTML = '<div class="empty-state"><h3 style="color:#A3C9F9;margin-bottom:10px">📊</h3><p>Henüz değerlendirme yapılmadı</p><p style="font-size:12px;margin-top:8px;opacity:0.7">Chatbot\'ta "Sohbeti Bitir" butonuna basarak anket doldurabilirsiniz</p></div>';
+    }
+    
+    // Sık Sorulan Konular
+    const topicEntries = stats.frequent_topics ? Object.entries(stats.frequent_topics).sort((a,b) => b[1] - a[1]).slice(0,10) : [];
+    if(topicEntries.length > 0){
+      let topicsHtml = '<div class="topic-list">';
+      topicEntries.forEach(([topic, count]) => {
+        topicsHtml += `
+          <div class="topic-item">
+            <span class="topic-name">${topic}</span>
+            <span class="topic-count">${count} soru</span>
+          </div>
+        `;
+      });
+      topicsHtml += '</div>';
+      topics.innerHTML = topicsHtml;
+    } else {
+      topics.innerHTML = '<div class="empty-state"><h3 style="color:#A3C9F9;margin-bottom:10px">💬</h3><p>Henüz soru sorulmadı</p><p style="font-size:12px;margin-top:8px;opacity:0.7">Chatbot kullanıldıkça sık sorulan konular burada görünecek</p></div>';
+    }
+    
+    // Cevap Verilemeyen Sorular
+    if(stats.unanswered_questions && stats.unanswered_questions.length > 0){
+      let unansHtml = '<div class="question-list">';
+      stats.unanswered_questions.slice().reverse().slice(0,20).forEach(q => {
+        const date = new Date(q.timestamp).toLocaleString('tr-TR');
+        unansHtml += `
+          <div class="question-item">
+            <div class="question-text">${q.question}</div>
+            <div class="question-date">${date}</div>
+          </div>
+        `;
+      });
+      unansHtml += '</div>';
+      unanswered.innerHTML = unansHtml;
+    } else {
+      unanswered.innerHTML = '<div class="empty-state"><h3 style="color:#B7E4C7;margin-bottom:10px">✅</h3><p>Harika! Tüm sorular cevaplanmış</p><p style="font-size:12px;margin-top:8px;opacity:0.7">Yufi bilmediği sorular olduğunda buraya eklenecek</p></div>';
+    }
+    
+  }catch(e){
+    console.error('İstatistik yükleme hatası:', e);
+    overview.innerHTML = '<div class="empty-state"><p style="color:#FFB6A0">❌ Sunucuya bağlanılamıyor</p><p style="font-size:12px;margin-top:8px">API çalışıyor mu kontrol edin</p></div>';
+    satisfaction.innerHTML = '<div class="empty-state"><p style="color:#FFB6A0">❌ Veri yüklenemedi</p></div>';
+    topics.innerHTML = '<div class="empty-state"><p style="color:#FFB6A0">❌ Veri yüklenemedi</p></div>';
+    unanswered.innerHTML = '<div class="empty-state"><p style="color:#FFB6A0">❌ Veri yüklenemedi</p></div>';
+  }
+}
+
+window.addEventListener('load', ()=> {
+  loadDocuments();
+});
+</script>
+</body>
+</html>
