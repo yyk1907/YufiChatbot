@@ -26,10 +26,30 @@ ChromaDB	Vektör veritabanı
 SentenceTransformer	Embedding modeli
 HTML/CSS/JS	Kullanıcı arayüzü
 🔧 Kurulum Adımları
-1️⃣ Gerekli Paketleri Yükleyin
-pip install chromadb sentence-transformers google-generativeai PyPDF2 python-docx
 
-2️⃣ API Anahtarını Ayarlayın
+⚠️ **Windows Kullanıcıları İçin Önemli:** PyTorch DLL hatası alıyorsanız [TROUBLESHOOTING.md](TROUBLESHOOTING.md) dosyasına bakın!
+
+1️⃣ Ön Gereksinimler (Windows)
+- Python 3.10 (önerilen)
+- Microsoft Visual C++ Redistributables 2015-2022 ([İndir](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist))
+
+2️⃣ Gerekli Paketleri Yükleyin
+
+**Seçenek A - requirements.txt ile (Önerilen):**
+```bash
+pip install -r requirements.txt
+```
+
+**Seçenek B - Manuel kurulum:**
+```bash
+# PyTorch CPU versiyonu (Windows için önerilen)
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+# Diğer paketler
+pip install chromadb sentence-transformers google-generativeai PyPDF2 python-docx
+```
+
+3️⃣ API Anahtarını Ayarlayın
 
 apiv4.py içinde aşağıdaki satırı değiştirin:
 
@@ -44,11 +64,13 @@ Ortam değişkeni olarak kaydedin:
 
 setx GEMINI_API_KEY "YOUR_API_KEY"
 
-3️⃣ Sunucuyu Başlatın
+4️⃣ Sunucuyu Başlatın
 python apiv4.py
 
-4️⃣ Tarayıcıdan Erişim Sağlayın
+5️⃣ Tarayıcıdan Erişim Sağlayın
 http://127.0.0.1:8000
+
+⚠️ **Sorun Giderme:** Hata alıyorsanız [TROUBLESHOOTING.md](TROUBLESHOOTING.md) dosyasını kontrol edin!
 
 📁 Dosya Yapısı
 YufiChatbot/
@@ -93,21 +115,43 @@ ChromaDB	Vector database
 SentenceTransformer	Embedding model
 HTML/CSS/JavaScript	Frontend UI
 🔧 Installation Steps
-1️⃣ Install Dependencies
-pip install chromadb sentence-transformers google-generativeai PyPDF2 python-docx
 
-2️⃣ Configure Your API Key
+⚠️ **Windows Users:** If you encounter PyTorch DLL errors, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)!
+
+1️⃣ Prerequisites (Windows)
+- Python 3.10 (recommended)
+- Microsoft Visual C++ Redistributables 2015-2022 ([Download](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist))
+
+2️⃣ Install Dependencies
+
+**Option A - Using requirements.txt (Recommended):**
+```bash
+pip install -r requirements.txt
+```
+
+**Option B - Manual installation:**
+```bash
+# PyTorch CPU version (recommended for Windows)
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+# Other packages
+pip install chromadb sentence-transformers google-generativeai PyPDF2 python-docx
+```
+
+3️⃣ Configure Your API Key
 
 In apiv4.py, replace:
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "PASTE_YOUR_KEY_HERE")
 genai.configure(api_key="YOUR_API_KEY")
 
-3️⃣ Run the Server
+4️⃣ Run the Server
 python apiv4.py
 
-4️⃣ Access in Browser
+5️⃣ Access in Browser
 http://127.0.0.1:8000
+
+⚠️ **Troubleshooting:** If you encounter errors, check [TROUBLESHOOTING.md](TROUBLESHOOTING.md)!
 
 📁 File Structure
 YufiChatbot/

@@ -1,0 +1,18 @@
+# Core Dependencies
+chromadb>=0.4.22
+sentence-transformers>=2.2.2
+google-generativeai>=0.3.0
+
+# Document Processing
+PyPDF2>=3.0.0
+python-docx>=1.1.0
+
+# PyTorch - CPU version for Windows compatibility
+# For Windows: Use the official PyTorch CPU build
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Additional dependencies
+numpy>=1.24.0
+transformers>=4.30.0
