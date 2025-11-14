@@ -27,22 +27,18 @@ SentenceTransformer	Embedding modeli
 HTML/CSS/JS	Kullanıcı arayüzü
 🔧 Kurulum Adımları
 1️⃣ Gerekli Paketleri Yükleyin
-pip install chromadb sentence-transformers google-generativeai PyPDF2 python-docx
+pip install -r requirements.txt
 
 2️⃣ API Anahtarını Ayarlayın
 
-apiv4.py içinde aşağıdaki satırı değiştirin:
+Proje dizininde bir `.env` dosyası oluşturun ve içine aşağıdaki satırı ekleyin:
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "PASTE_YOUR_KEY_HERE")
-genai.configure(api_key="YOUR_API_KEY")
+GEMINI_API_KEY=YOUR_API_KEY_HERE
 
-
-➡ "PASTE_YOUR_KEY_HERE" ve "YOUR_API_KEY" yerine kendi Gemini API anahtarınızı yazın.
-
-Alternatif (Tavsiye Edilen):
-Ortam değişkeni olarak kaydedin:
-
-setx GEMINI_API_KEY "YOUR_API_KEY"
+⚠️ **GÜVENLİK UYARISI**:
+- `.env` dosyası zaten `.gitignore` içinde, bu yüzden Git'e yüklenmeyecek
+- API anahtarınızı asla kod içine yazmayın
+- API anahtarınızı başkalarıyla paylaşmayın
 
 3️⃣ Sunucuyu Başlatın
 python apiv4.py
@@ -94,14 +90,18 @@ SentenceTransformer	Embedding model
 HTML/CSS/JavaScript	Frontend UI
 🔧 Installation Steps
 1️⃣ Install Dependencies
-pip install chromadb sentence-transformers google-generativeai PyPDF2 python-docx
+pip install -r requirements.txt
 
 2️⃣ Configure Your API Key
 
-In apiv4.py, replace:
+Create a `.env` file in the project directory and add:
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "PASTE_YOUR_KEY_HERE")
-genai.configure(api_key="YOUR_API_KEY")
+GEMINI_API_KEY=YOUR_API_KEY_HERE
+
+⚠️ **SECURITY WARNING**:
+- `.env` file is already in `.gitignore`, so it won't be committed
+- Never hardcode your API key in the code
+- Never share your API key publicly
 
 3️⃣ Run the Server
 python apiv4.py

@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
+from dotenv import load_dotenv
 import chromadb
 from sentence_transformers import SentenceTransformer
 import google.generativeai as genai
@@ -11,6 +12,9 @@ from difflib import SequenceMatcher
 import cgi
 import io
 
+# Load environment variables from .env file
+load_dotenv()
+
 DB_PATH = "./chroma_db"
 ACTIVE_COLLECTION = "dokumantasyon_active"
 PENDING_COLLECTION = "dokumantasyon_pending"
@@ -19,8 +23,11 @@ PORT = 8000
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "PASTE_YOUR_KEY_HERE")
-genai.configure(api_key="YOUR_API_KEY")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+if not GEMINI_API_KEY:
+    raise ValueError("GEMINI_API_KEY environment variable is not set. Please check your .env file")
+
+genai.configure(api_key=GEMINI_API_KEY)
 gemini_model = genai.GenerativeModel("gemini-2.0-flash-exp")
 
 model = SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')
